@@ -103,6 +103,7 @@ jobs:
         repo: jec
         tag: ${{ inputs.jec-version }}
         file: jec-linux-amd64-${{ inputs.jec-version }}.zip
+        token: ${{ secrets.GITHUB_TOKEN }}
     - name: Extracting Linux Package
       run: unzip -qq jec-linux-amd64-${{ inputs.jec-version }}.zip -d .release/jec-linux/${{ env.INTEGRATION_FOLDER }}
     - name: Copy Integration Files
@@ -166,6 +167,7 @@ jobs:
         repo: jec
         tag: ${{ inputs.jec-version }}
         file: jec-linux-amd64-${{ inputs.jec-version }}.zip
+        token: ${{ secrets.GITHUB_TOKEN }}
     - name: Extracting Linux Package
       run: unzip -qq jec-linux-amd64-${{ inputs.jec-version }}.zip -d .release/jec-rpm
     - name: Copy SPEC Files
@@ -258,6 +260,7 @@ jobs:
         repo: jec
         tag: ${{ inputs.jec-version }}
         file: jec-linux-amd64-${{ inputs.jec-version }}.zip
+        token: ${{ secrets.GITHUB_TOKEN }}
     - name: Extracting Linux Package
       run: unzip -qq jec-linux-amd64-${{ inputs.jec-version }}.zip -d .release/jec-deb/usr/local/bin
     - name: Copy SPEC Files
@@ -334,6 +337,7 @@ jobs:
         repo: jec
         tag: ${{ inputs.jec-version }}
         file: jec-win-386-${{ inputs.jec-version }}.zip
+        token: ${{ secrets.GITHUB_TOKEN }}
     - name: Extracting Win32 Package
       run: unzip -qq jec-win-386-${{ inputs.jec-version }}.zip -d .release/jec-win32/${{ env.INTEGRATION_FOLDER }}
     - name: Copy JEC Service Conf
@@ -400,6 +404,7 @@ jobs:
         repo: jec
         tag: ${{ inputs.jec-version }}
         file: jec-win-amd64-${{ inputs.jec-version }}.zip
+        token: ${{ secrets.GITHUB_TOKEN }}
     - name: Extracting Win64 Package
       run: unzip -qq jec-win-amd64-${{ inputs.jec-version }}.zip -d .release/jec-win64/${{ env.INTEGRATION_FOLDER }}
     - name: Copy JEC Service Conf
