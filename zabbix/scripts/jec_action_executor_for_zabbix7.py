@@ -61,6 +61,33 @@ def login_to_zabbix(user, password, url):
             LOG_PREFIX + " Cannot login to Zabbix: Response " + str(login_result.status_code) + " " + str(login_result.content))
 
 
+def log_acknowledgement(response):
+    if not 200 <= response.status_code < 300:
+        logging.warning("Could not execute at Zabbix. HTTP status: %s", response.status_code)
+        return
+    try:
+        body = response.json()
+    except ValueError:
+        logging.warning("Could not execute at Zabbix. Invalid JSON response.")
+        return
+
+    # JSON-RPC can return an error even when the HTTP request succeeded.
+    if isinstance(body, dict) and "error" in body:
+        error = body["error"]
+        code = error.get("code") if isinstance(error, dict) else None
+        logging.warning("Could not execute at Zabbix. JSON-RPC error code: %s", code)
+        return
+
+    result = body.get("result") if isinstance(body, dict) else None
+    event_ids = result.get("eventids") if isinstance(result, dict) else None
+    if not isinstance(event_ids, list) or not event_ids:
+        logging.warning("Could not execute at Zabbix. No updated event IDs returned.")
+        return
+
+    logging.info("Successfully executed at Zabbix.")
+    logging.debug("Zabbix response: %s", body)
+
+
 def main():
     global LOG_PREFIX
     global queue_message
@@ -121,12 +148,7 @@ def main():
                             "Authorization": "Bearer " + auth,
                         }
                         response = requests.post(url, data=json.dumps(post_params), headers=headers, timeout=timeout)
-                        if alert_response.json() and not alert_response.json().get('error'):
-                            logging.info("Successfully executed at Zabbix.")
-                            logging.debug("Zabbix response: " + str(response.json()))
-                        else:
-                            logging.warning(
-                                "Could not execute at Zabbix. Zabbix Response: " + response.content + " Status Code: " + response.status_code)
+                        log_acknowledgement(response)
                     else:
                         logging.warning(LOG_PREFIX + "Cannot login to Zabbix!")
         else:
