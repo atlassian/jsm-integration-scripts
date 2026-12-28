@@ -118,7 +118,7 @@ if list_rules_response.status_code < 400:
                 else:
                     alert_list = [x['id'] for x in alerts if (x['rule_id'] == rule and x['device_id'] == device_id)]
                     logging.debug("Timestamp did not match the timestamp retrieved from JSM alert,"
-                                  + " using that alert ID of the first alert matches the rule and the device id.")
+                                  + " using the alert ID of the first alert that matches the rule and the device id.")
                     alert_id = alert_list[0]
                     logging.debug("Alert ID: " + str(alert_id))
             else:
@@ -140,7 +140,7 @@ if list_rules_response.status_code < 400:
                               + str(response.status_code))
 
                 if response.status_code < 400:
-                    logging.info(LOG_PREFIX + ' Succesfully executed at LibreNMS.')
+                    logging.info(LOG_PREFIX + ' Successfully executed at LibreNMS.')
                     logging.debug(LOG_PREFIX + " LibreNMS response:" + str(response.content))
                 else:
                     logging.error(
