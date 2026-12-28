@@ -33,7 +33,7 @@ function Add-JsmIntegrationLogEntry {
 
 
 
-if ($enableLogging){if (-not (Test-Path -LiteralPath  $logfile -PathType Leaf)){Write-Output "`"TimeStamp`",`"LogLevel`",`"SCOMAlertId`",`"LogMessage`"" | Out-File $logfile -Append};Add-JsmIntegrationLogEntry  -logLevel "INFO" -logMessage "JSM intergration script has started  for alertId $($alertID)"}
+if ($enableLogging){if (-not (Test-Path -LiteralPath  $logfile -PathType Leaf)){Write-Output "`"TimeStamp`",`"LogLevel`",`"SCOMAlertId`",`"LogMessage`"" | Out-File $logfile -Append};Add-JsmIntegrationLogEntry  -logLevel "INFO" -logMessage "JSM integration script has started  for alertId $($alertID)"}
  
 
 
@@ -56,7 +56,7 @@ else {
     else {Import-Module $scomModulePath}
     echo ""; echo ""; Write-host -NoNewline "Attempting to import Operations Manager Powershell Module            :  "
     Import-Module $scomModulePath
-    if ($?){write-host -ForegroundColor Green "Module has been successfully imported.";echo ""; echo ""} else {echo ""; echo ""; write-host -NoNewline -ForegroundColor Yellow "Could not improt module try specifying it using ";write-host -NoNewline -ForegroundColor Cyan "-scomModulePath <path>";write-host -ForegroundColor yellow " when starting this script.";exit}
+    if ($?){write-host -ForegroundColor Green "Module has been successfully imported.";echo ""; echo ""} else {echo ""; echo ""; write-host -NoNewline -ForegroundColor Yellow "Could not import module try specifying it using ";write-host -NoNewline -ForegroundColor Cyan "-scomModulePath <path>";write-host -ForegroundColor yellow " when starting this script.";exit}
 }
 
 
