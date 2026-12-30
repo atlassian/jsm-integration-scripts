@@ -26,7 +26,7 @@ queue_message = json.loads(queue_message_string)
 logging.basicConfig(stream=sys.stdout, level=args['logLevel'])
 
 
-def add_details(issue_number, alert_id):
+def add_details(issue_number, issue_type, alert_id):
     endpoint = args['jsmUrl'] + '/jsm/ops/integration/v2/alerts/' + alert_id + '/details'
     headers = {
         'Content-Type': 'application/json',
@@ -35,7 +35,7 @@ def add_details(issue_number, alert_id):
     body = {
         'details': {
             'issueNumber': issue_number,
-            'issueType': 'Problem'
+            'issueType': issue_type
         }
     }
     r = requests.post(endpoint, json=body, headers=headers)
@@ -272,11 +272,11 @@ def main():
     if mapped_action == 'createIncident':
         created_issue_number = create_issue(url, username, password, alert_alias, priority, description, title,
                                             incident_workspace_id)
-        add_details(created_issue_number, alert_id)
+        add_details(created_issue_number, 'Incident', alert_id)
     elif mapped_action == 'createProblem':
         created_issue_number = create_issue(url, username, password, alert_alias, priority, description, title,
                                             problem_workspace_id)
-        add_details(created_issue_number, alert_id)
+        add_details(created_issue_number, 'Problem', alert_id)
     else:
         if not issue_type:
             logging.error(LOG_PREFIX + 'Cannot obtain issueType from the Jira Service Management payload. '
