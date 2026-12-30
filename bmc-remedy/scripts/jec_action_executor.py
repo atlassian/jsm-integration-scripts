@@ -36,7 +36,7 @@ def add_details(body, alert_id):
             'og-internal-incidentID': body
         }
     }
-    r = requests.post(endpoint, data=body, headers=headers)
+    r = requests.post(endpoint, json=body, headers=headers)
     logging.debug(LOG_PREFIX + 'Add details result ' + str(r.content) + ' Status code: ' + str(r.status_code) +
                   ("Reason: " + str(r.reason)) if r.reason else "")
 
@@ -150,8 +150,8 @@ def create_incident(soap_action, alert_id, username, password, company, customer
 
     logging.debug("Response from BMC Remedy: " + str(response.content) + " Response Code: "
                   + str(response.status_code) + (" Reason: " + str(response.reason)) if response.reason else "")
-    if response.status_code > 299:
-        add_details(response.content, alert_id)
+    if response.status_code < 300:
+        add_details(response.text, alert_id)
 
 
 def close_incident(soap_action, username, password, company, impact, incident_number, service_type,
