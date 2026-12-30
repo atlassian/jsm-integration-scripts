@@ -3,6 +3,7 @@ import json
 import logging
 import sys
 from xml.etree import ElementTree
+from xml.sax.saxutils import escape
 
 import requests
 
@@ -43,6 +44,10 @@ def add_details(issue_number, alert_id):
                   ("Reason: " + str(r.reason)) if r.reason else "")
 
 
+def xml_value(value):
+    return escape(str(value))
+
+
 def create_issue(url, username, password, alert_alias, priority, description, title, identifier_id):
     logging.debug(LOG_PREFIX + "Will send createIssue request to BMC FootPrints v11 Web Service API: " + url + ".")
     headers = {'content-type': 'text/xml; charset=UTF-8'}
@@ -75,7 +80,7 @@ def create_issue(url, username, password, alert_alias, priority, description, ti
             </namesp1:MRWebServices__createIssue>
         </soap-env:Body>
     </soap-env:Envelope>         
-    '''.format(username, password, alert_alias, priority, description, title, identifier_id)
+    '''.format(*map(xml_value, (username, password, alert_alias, priority, description, title, identifier_id)))
 
     response = requests.post(url, data=body, headers=headers)
     logging.debug("Response from BMC FootPrints v11 Web Service API: " + str(response.content) + " Response Code: "
@@ -118,7 +123,7 @@ def update_issue_description(url, username, password, description, identifier_id
             </namesp1:MRWebServices__editIssue>
         </soap-env:Body>
     </soap-env:Envelope>
-    '''.format(username, password, description, identifier_id, issue_number)
+    '''.format(*map(xml_value, (username, password, description, identifier_id, issue_number)))
 
     response = requests.post(url, data=body, headers=headers)
 
@@ -154,7 +159,7 @@ def update_issue_priority(url, username, password, priority, identifier_id, issu
             </namesp1:MRWebServices__editIssue>
         </soap-env:Body>
     </soap-env:Envelope>
-    '''.format(username, password, priority, identifier_id, issue_number)
+    '''.format(*map(xml_value, (username, password, priority, identifier_id, issue_number)))
 
     response = requests.post(url, data=body, headers=headers)
 
@@ -195,7 +200,7 @@ def resolve_issue(url, username, password, description, identifier_id, issue_num
                 </namesp1:MRWebServices__editIssue>
             </soap-env:Body>
         </soap-env:Envelope>
-        '''.format(username, password, description, identifier_id, issue_number)
+        '''.format(*map(xml_value, (username, password, description, identifier_id, issue_number)))
 
     response = requests.post(url, data=body, headers=headers)
 

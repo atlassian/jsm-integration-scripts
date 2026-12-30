@@ -4,6 +4,7 @@ import logging
 import sys
 import time
 from xml.etree import ElementTree
+from xml.sax.saxutils import escape
 
 import requests
 from requests.auth import HTTPBasicAuth
@@ -54,6 +55,10 @@ def parse_field(key, mandatory):
         raise ValueError(LOG_PREFIX + " Skipping action, Mandatory conf item '" + key +
                          "' is missing. Check your configuration file.")
     return variable
+
+
+def xml_value(value):
+    return escape(str(value))
 
 
 def get_workspace_id(workspace_name, url, auth):
@@ -108,7 +113,7 @@ def get_item_definition_id(workspace_id, item_type, url, auth):
                 </ext:listItemDefinitions>
             </soap-env:Body>
         </soap-env:Envelope>
-    '''.format(workspace_id)
+    '''.format(*map(xml_value, (workspace_id)))
     response = requests.post(url, data=body, headers=headers, auth=auth)
     logging.debug("Response from BMC FootPrints v12 Web Service API: " + str(response.content) + " Response Code: "
                   + str(response.status_code) + (" Reason: " + str(response.reason)) if response.reason else "")
@@ -175,7 +180,7 @@ def create_ticket(item_definition_id, short_description, description, priority, 
             </ext:createTicket>
         </soap-env:Body>
     </soap-env:Envelope>
-    '''.format(item_definition_id, alert_alias, description, short_description, status_field, priority)
+    '''.format(*map(xml_value, (item_definition_id, alert_alias, description, short_description, status_field, priority)))
     response = requests.post(url, data=body, headers=headers, auth=auth)
     logging.debug("Response from BMC FootPrints v12 Web Service API: " + str(response.content) + " Response Code: "
                   + str(response.status_code) + (" Reason: " + str(response.reason)) if response.reason else "")
@@ -216,7 +221,7 @@ def update_ticket_description(ticket_definition_id, ticket_id, new_description, 
             </ext:editTicket>
         </soap-env:Body>
     </soap-env:Envelope>
-    '''.format(ticket_definition_id, ticket_id, new_description)
+    '''.format(*map(xml_value, (ticket_definition_id, ticket_id, new_description)))
     response = requests.post(url, data=body, headers=headers, auth=auth)
     logging.debug("Response from BMC FootPrints v12 Web Service API: " + str(response.content) + " Response Code: "
                   + str(response.status_code) + (" Reason: " + str(response.reason)) if response.reason else "")
@@ -256,7 +261,7 @@ def update_ticket_priority(ticket_definition_id, ticket_id, new_description, pri
             </ext:editTicket>
         </soap-env:Body>
     </soap-env:Envelope>
-    '''.format(ticket_definition_id, ticket_id, new_description, priority)
+    '''.format(*map(xml_value, (ticket_definition_id, ticket_id, new_description, priority)))
     response = requests.post(url, data=body, headers=headers, auth=auth)
     logging.debug("Response from BMC FootPrints v12 Web Service API: " + str(response.content) + " Response Code: "
                   + str(response.status_code) + (" Reason: " + str(response.reason)) if response.reason else "")
@@ -303,7 +308,7 @@ def resolve_ticket(ticket_definition_id, ticket_id, resolution, url, auth):
             </ext:editTicket>
         </soap-env:Body>
     </soap-env:Envelope>
-    '''.format(ticket_definition_id, ticket_id, resolution, resolution_date)
+    '''.format(*map(xml_value, (ticket_definition_id, ticket_id, resolution, resolution_date)))
     response = requests.post(url, data=body, headers=headers, auth=auth)
     logging.debug("Response from BMC FootPrints v12 Web Service API: " + str(response.content) + " Response Code: "
                   + str(response.status_code) + (" Reason: " + str(response.reason)) if response.reason else "")
