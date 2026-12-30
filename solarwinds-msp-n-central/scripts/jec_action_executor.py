@@ -3,6 +3,8 @@ import json
 import logging
 import sys
 
+from xml.sax.saxutils import escape
+
 import requests
 
 parser = argparse.ArgumentParser()
@@ -31,6 +33,10 @@ mapped_action = queue_message["mappedActionV2"]["name"]
 
 LOG_PREFIX = "[" + mapped_action + "]:"
 logging.info(LOG_PREFIX + " Will execute " + mapped_action + " for alertId " + alert_id)
+
+
+def xml_value(value):
+    return escape(str(value))
 
 
 def parse_field(key, mandatory):
@@ -83,7 +89,7 @@ if mapped_action == "acknowledgeNotification":
                         </ei2:acknowledgeNotification>
                     </soap:Body>
                 </soap:Envelope>
-        '''.format(active_notification_trigger_Id, username, password)
+        '''.format(*map(xml_value, (active_notification_trigger_Id, username, password)))
 
     response = requests.post(soapEndpoint, data=body, headers=headers, timeout=timeout)
 
