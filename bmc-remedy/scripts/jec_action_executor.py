@@ -3,6 +3,8 @@ import json
 import logging
 import sys
 
+from xml.sax.saxutils import escape
+
 import requests
 
 parser = argparse.ArgumentParser()
@@ -73,6 +75,10 @@ def priority_to_urgency(priority):
     return '4-Low'
 
 
+def xml_value(value):
+    return escape(str(value))
+
+
 def add_work_info(soap_action, username, password, incident_number, work_info_details, midtier_server_url, server_name):
     endpoint = midtier_server_url + "/arsys/services/ARService?server=" + server_name \
                + "&webService=HPD_IncidentServiceInterface"
@@ -98,7 +104,7 @@ def add_work_info(soap_action, username, password, incident_number, work_info_de
                         <Work_Info_Details>{3}</Work_Info_Details>
                     </Process_Event>
                 </soapenv:Body>
-            </soapenv:Envelope>'''.format(username, password, incident_number, work_info_details)
+            </soapenv:Envelope>'''.format(*map(xml_value, (username, password, incident_number, work_info_details)))
     response = requests.post(endpoint, data=body, headers=headers)
 
     logging.debug("Response from BMC Remedy: " + str(response.content) + " Response Code: "
@@ -142,9 +148,7 @@ def create_incident(soap_action, alert_id, username, password, company, customer
                         <Action></Action>
                     </HelpDesk_Submit_Service>
                 </soapenv:Body>
-            </soapenv:Envelope>'''.format(username, password, company, customer_name, customer_last_name,
-                                          impact, reported_source, incident_type, message,
-                                          urgency, notes, assigned_group, assignee)
+            </soapenv:Envelope>'''.format(*map(xml_value, (username, password, company, customer_name, customer_last_name, impact, reported_source, incident_type, message, urgency, notes, assigned_group, assignee)))
 
     response = requests.post(endpoint, data=body, headers=headers)
 
@@ -221,8 +225,7 @@ def close_incident(soap_action, username, password, company, impact, incident_nu
                         <z1D_CI_FormName></z1D_CI_FormName>
                     </HelpDesk_Modify_Service>
                 </soapenv:Body>
-            </soapenv:Envelope>'''.format(username, password, company, impact, incident_number,
-                                          service_type, summary, urgency, notes, resolution)
+            </soapenv:Envelope>'''.format(*map(xml_value, (username, password, company, impact, incident_number, service_type, summary, urgency, notes, resolution)))
 
     response = requests.post(endpoint, data=body, headers=headers)
 
