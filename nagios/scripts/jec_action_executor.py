@@ -28,6 +28,7 @@ parser.add_argument('-timeout', '--timeout', help='Timeout', required=False)
 parser.add_argument('-scheme', '--scheme', help='Scheme', required=False)
 parser.add_argument('-port', '--port', help='Port', required=False)
 parser.add_argument('-host', '--host', help='Host', required=False)
+parser.add_argument('-nagios_server', '--nagios_server', help='Nagios Server', required=False)
 
 args, unknown = parser.parse_known_args()
 args = vars(args)
@@ -65,6 +66,7 @@ def parse_from_details(key):
 
 def get_url(conf_property, backward_compatibility_url):
     url = parse_field(conf_property, True)
+    nagios_server = parse_field("nagios_server", False)
     if nagios_server and "default" != nagios_server:
             scheme = parse_field("scheme", False)
             if scheme is None and "http" not in nagios_server:
